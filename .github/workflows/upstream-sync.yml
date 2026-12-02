@@ -46,7 +46,7 @@ jobs:
           set -euo pipefail
           if OUT=$(gh api -X POST "repos/$GITHUB_REPOSITORY/merge-upstream" -f branch="$DEFAULT_BRANCH" 2>&1); then
             echo "$OUT" | jq -r '"결과: \(.merge_type) - \(.message)"'
-          elif [ "$HAS_SYNC_TOKEN" != true ] && grep -qi workflow <<<"$OUT"; then
+          elif [ "$HAS_SYNC_TOKEN" != true ] && grep -qiE 'workflow|not accessible by integration' <<<"$OUT"; then
             echo "::warning::원본이 워크플로 파일을 바꿔 GITHUB_TOKEN으로는 반영할 수 없습니다. 조직 비밀값 FORK_SYNC_TOKEN을 등록하거나 저장소 화면의 Sync fork로 맞춰 주세요. ($OUT)"
           else
             echo "::error::기본 브랜치 동기화 실패: $OUT"
@@ -61,7 +61,7 @@ jobs:
           set -uo pipefail
           fail=0
           report() {  # $1 = 메시지, $2 = API 출력
-            if [ "$HAS_SYNC_TOKEN" != true ] && grep -qi workflow <<<"$2"; then
+            if [ "$HAS_SYNC_TOKEN" != true ] && grep -qiE 'workflow|not accessible by integration' <<<"$2"; then
               echo "::warning::$1 (워크플로 파일 변경 포함, FORK_SYNC_TOKEN 필요)"
             else
               echo "::error::$1: $2"; fail=1
